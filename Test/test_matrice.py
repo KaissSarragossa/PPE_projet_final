@@ -1,5 +1,6 @@
-from machine import Pin, I2C
+from machine import Pin, I2C, SoftI2C
 import time
+import ssd1306
  
 # Configuration du bus I2C
 i2c = I2C(
@@ -7,6 +8,8 @@ i2c = I2C(
     scl=Pin(Pin.board.A5),
     sda=Pin(Pin.board.A4)
 )
+
+i2c_oled = SoftI2C(scl=Pin.board.A5, sda=Pin.board.A4)
  
 # Adresses des deux matrices
 matrice_1 = 0x70
@@ -61,6 +64,14 @@ try:
             afficher_colonnes(matrice_2, colonne)
  
         time.sleep(1)
+
+        # Configuration de l'écran 0.91" (128x32 pixels)
+        oled = ssd1306.SSD1306_I2C(128, 32, i2c)
+
+        # Effacer et écrire du texte
+        oled.fill(0)
+        oled.text("Bonjour Pymakr !", 0, 10)
+        oled.show()
  
     print("Test termine")
  
@@ -73,3 +84,5 @@ finally:
  
     if matrice_2 in peripheriques:
         effacer_matrice(matrice_2)
+
+    oled.fill(0)
