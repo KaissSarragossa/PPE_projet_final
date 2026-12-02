@@ -1,8 +1,9 @@
 from machine import Pin, PWM, SoftI2C, ADC, I2C
 import time
 import ssd1306
+import random
 from pins import Pins
- 
+
 # ==========================================
 # CONFIGURATION DE L'ECRAN OLED
 # ==========================================
@@ -74,6 +75,20 @@ def eteindre_feu():
     led_rouge.value(0)
     led_jaune.value(0)
     led_verte.value(0)
+
+def depart_feu():
+    isGreen = False
+
+    led_rouge.value(1)
+    time.sleep(1)
+
+    led_jaune.value(1)
+    time.sleep(random.uniform(0.5, 2.5))
+
+    led_vert.value(1)
+    if led_vert.value(1):
+        isGreen = True
+    return isGreen
  
 # ==========================================
 # GESTION DES BUZZERS
@@ -183,6 +198,9 @@ buzzer_2.duty_u16(0)
 eteindre_feu()
 oled.fill(0)
 
+compteur_j1 = 0
+compteur_j2 = 0
+
 try:
  
     while True:
@@ -196,19 +214,33 @@ try:
         afficher_oled("On commence !")
         time.sleep(1)
  
+        depart_feu()
+
+        if isGreen == True:
+            start = time.ticks.ms()
+
+        if cur_btn_1_state != last_btn_1_state and cur_btn_1_state == 0 and isGreen == True:
+            elapsed_time_j1 = time.ticks.diff(time.ticks.ms(), start)
+        if cur_btn_2_state != last_btn_2_state and cur_btn_2_state == 0 and isGreen == True:
+            elapsed_time_j2 = time.ticks.diff(time.ticks.ms(), start)
         
+        if elapsed_time_j1 < elapsed_time_j2:
+            compteur_j1 += 1
+            afficher_oled("Joueur 1 à gagné la partie!")
+            
+
  
         # Buzzer du joueur 1
-        melodie_victoire(buzzer_1, "Joueur 1")
+        # melodie_victoire(buzzer_1, "Joueur 1")
  
-        time.sleep(0.5)
+        # time.sleep(0.5)
  
         # Buzzer du joueur 2
-        melodie_victoire(buzzer_2, "Joueur 2")
+        # melodie_victoire(buzzer_2, "Joueur 2")
  
         # Fin
-        afficher_oled("Finis !")
-        print("Tests termines")
+        # afficher_oled("Finis !")
+        # print("Tests termines")
  
         eteindre_feu()
  
